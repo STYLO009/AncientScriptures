@@ -1,54 +1,51 @@
-import { motion } from "motion/react";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { Link } from "react-router-dom"
+import { Mandala } from "./Mandala"
+import {
+  CTA_EYEBROW, CTA_HEADING_LINES, CTA_SUBTITLE,
+  CTA_PRIMARY_LABEL, CTA_SECONDARY_LABEL,
+} from "./data"
 
-export default function CTASection() {
+export function CTASection() {
   return (
-    <section className="relative overflow-hidden bg-[#050816] py-36 text-white">
-
-      <div className="absolute inset-0 bg-gradient-to-r from-yellow-500/10 via-transparent to-orange-500/10" />
-
-      <motion.div
-        initial={{ opacity: 0, y: 60 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        className="relative mx-auto max-w-5xl px-8 text-center"
-      >
-
-        <Sparkles
-          size={60}
-          className="mx-auto mb-8 text-yellow-400"
-        />
-
-        <h2 className="text-6xl font-black">
-
-          Begin Your
-
-          <span className="block bg-gradient-to-r from-yellow-300 via-orange-300 to-yellow-500 bg-clip-text text-transparent">
-
-            Journey of Wisdom
-
-          </span>
-
+    <section className="py-20 bg-primary relative overflow-hidden">
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <Mandala className="w-[600px] h-[600px] text-primary-foreground opacity-[0.04]" />
+      </div>
+      <div className="relative max-w-3xl mx-auto px-4 sm:px-6 text-center">
+        <div
+          style={{ fontFamily: "'DM Mono', monospace" }}
+          className="text-[9px] uppercase tracking-[0.35em] text-primary-foreground/50 mb-6"
+        >
+          {CTA_EYEBROW}
+        </div>
+        <h2
+          style={{ fontFamily: "'Playfair Display', serif" }}
+          className="text-3xl sm:text-4xl lg:text-5xl font-bold text-primary-foreground mb-6 leading-tight"
+        >
+          {CTA_HEADING_LINES[0]}
+          <br />
+          <em className="italic">{CTA_HEADING_LINES[1]}</em>
         </h2>
-
-        <p className="mx-auto mt-10 max-w-3xl text-xl leading-9 text-gray-300">
-
-          Explore sacred scriptures, ask meaningful questions,
-          compare philosophies and discover timeless wisdom with
-          the help of Artificial Intelligence.
-
+        <p className="text-primary-foreground/70 mb-10 max-w-lg mx-auto leading-relaxed">
+          {CTA_SUBTITLE}
         </p>
-
-        <button className="group mt-16 rounded-full bg-gradient-to-r from-yellow-500 to-orange-500 px-10 py-5 text-xl font-bold text-black transition-all hover:scale-105">
-
-          Explore Scriptures
-
-          <ArrowRight className="ml-3 inline transition group-hover:translate-x-1" />
-
-        </button>
-
-      </motion.div>
-
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <Link
+            to="/#collections"
+            style={{ fontFamily: "'DM Mono', monospace" }}
+            className="px-8 py-3 bg-primary-foreground text-primary text-xs uppercase tracking-[0.15em] hover:opacity-90 transition-opacity"
+          >
+            {CTA_PRIMARY_LABEL}
+          </Link>
+          <Link
+            to="/"
+            style={{ fontFamily: "'DM Mono', monospace" }}
+            className="px-8 py-3 border border-primary-foreground/40 text-primary-foreground text-xs uppercase tracking-[0.15em] hover:bg-primary-foreground/10 transition-colors"
+          >
+            {CTA_SECONDARY_LABEL}
+          </Link>
+        </div>
+      </div>
     </section>
-  );
+  )
 }

@@ -1,49 +1,80 @@
-import { motion } from "motion/react";
-import { Quote } from "lucide-react";
+import { useState, useEffect } from "react"
+import { Quote } from "lucide-react"
+import { motion, AnimatePresence } from "motion/react"
+import { CornerOrnament } from "./Mandala"
+import { ABOUT_QUOTES } from "./data"
 
-export default function QuoteSection() {
+export function QuoteSection() {
+  const [index, setIndex] = useState(0)
+
+  useEffect(() => {
+    const timer = setInterval(() => setIndex((i) => (i + 1) % ABOUT_QUOTES.length), 7000)
+    return () => clearInterval(timer)
+  }, [])
+
+  const current = ABOUT_QUOTES[index]
+
   return (
-    <section className="relative overflow-hidden bg-[#07111F] py-32 text-white">
+    <section className="py-24 bg-primary/[0.04] relative overflow-hidden">
+      <div className="absolute left-0 top-0 w-20 h-20 text-accent/20">
+        <CornerOrnament className="w-full h-full" />
+      </div>
+      <div className="absolute right-0 bottom-0 w-20 h-20 text-accent/20 rotate-180">
+        <CornerOrnament className="w-full h-full" />
+      </div>
 
-      <div className="absolute left-1/2 top-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-yellow-500/10 blur-[180px]" />
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
+        <div
+          style={{ fontFamily: "'DM Mono', monospace" }}
+          className="text-[10px] uppercase tracking-[0.35em] text-muted-foreground mb-10"
+        >
+          What Guides Us
+        </div>
 
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        whileInView={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.8 }}
-        viewport={{ once: true }}
-        className="relative mx-auto max-w-5xl rounded-[40px] border border-yellow-500/20 bg-white/5 p-16 text-center backdrop-blur-3xl"
-      >
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={current.id}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -16 }}
+            transition={{ duration: 0.7, ease: [0.25, 0, 0.25, 1] }}
+          >
+            <div className="flex justify-center mb-8">
+              <Quote className="w-10 h-10 text-accent/50" />
+            </div>
+            <blockquote
+              style={{ fontFamily: "'Playfair Display', serif" }}
+              className="text-2xl sm:text-3xl lg:text-4xl italic leading-relaxed text-foreground mb-8"
+            >
+              &ldquo;{current.text}&rdquo;
+            </blockquote>
+            <cite
+              style={{ fontFamily: "'DM Mono', monospace" }}
+              className="not-italic text-xs text-muted-foreground tracking-wider block mb-4"
+            >
+              — {current.ref} · {current.tradition}
+            </cite>
+            <div
+              style={{ fontFamily: "'EB Garamond', serif" }}
+              className="text-lg italic text-accent/70"
+            >
+              {current.original}
+            </div>
+          </motion.div>
+        </AnimatePresence>
 
-        <Quote
-          size={70}
-          className="mx-auto mb-10 text-yellow-400"
-        />
-
-        <h2 className="text-4xl font-black leading-relaxed md:text-5xl">
-
-          "Truth is One.
-
-          <br />
-
-          The wise describe it
-
-          <br />
-
-          in many different ways."
-
-        </h2>
-
-        <p className="mt-10 text-xl text-yellow-300">
-
-          — Rig Veda (Ekam Sat Vipra Bahudha Vadanti)
-
-        </p>
-
-        <div className="mx-auto mt-12 h-1 w-40 rounded-full bg-gradient-to-r from-yellow-400 to-orange-500" />
-
-      </motion.div>
-
+        {/* Indicators */}
+        <div className="flex items-center justify-center gap-3 mt-12">
+          {ABOUT_QUOTES.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => setIndex(i)}
+              className={`h-px transition-all duration-300 ${i === index ? "w-10 bg-accent" : "w-4 bg-border hover:bg-muted-foreground"}`}
+              aria-label={`Quote ${i + 1}`}
+            />
+          ))}
+        </div>
+      </div>
     </section>
-  );
+  )
 }

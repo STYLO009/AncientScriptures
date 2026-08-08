@@ -4,6 +4,10 @@ import {
   Menu, ChevronDown, Sparkles, Quote, Heart, ArrowRight, Filter
 } from "lucide-react"
 import { motion, AnimatePresence } from "motion/react"
+import { Routes, Route, Link } from "react-router-dom"
+import About from "./components/about/About"
+import { CinematicBackground } from "./components/shared/CinematicBackground"
+import { ChatWidget } from "./components/shared/ChatWidget"
 
 // ── DATA ─────────────────────────────────────────────────────────────────────
 
@@ -121,7 +125,7 @@ const COLLECTIONS = [
     era: "610–632 CE",
     language: "Arabic",
     verses: "6,236",
-    img: "photo-1585813849924-0c35feae1fa5",
+    img: "photo-1542816417-0983c9c9ad53",
     gradientFrom: "#1E4A2A",
     gradientTo: "#0A2814",
     badge: "Islamic",
@@ -347,7 +351,7 @@ function CornerOrnament({ className = "" }: { className?: string }) {
 
 // ── MAIN APP ──────────────────────────────────────────────────────────────────
 
-export default function App() {
+function Home() {
   const [dark, setDark] = useState(false)
   const [search, setSearch] = useState("")
   const [showSuggestions, setShowSuggestions] = useState(false)
@@ -395,6 +399,8 @@ export default function App() {
         className="min-h-screen bg-background text-foreground transition-colors duration-500"
         style={{ fontFamily: "'EB Garamond', Georgia, serif" }}
       >
+        <CinematicBackground />
+
         {/* ─── NAVBAR ─────────────────────────────────────────────────────── */}
         <nav className="fixed top-0 inset-x-0 z-50 bg-background/90 backdrop-blur-md border-b border-border">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
@@ -421,11 +427,17 @@ export default function App() {
               className="hidden md:flex items-center gap-8"
               style={{ fontFamily: "'DM Mono', monospace" }}
             >
-              {["Collections", "Traditions", "Scholars", "About"].map((l) => (
-                <a key={l} href="#" className="text-xs uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground transition-colors">
-                  {l}
-                </a>
-              ))}
+              {["Collections", "Traditions", "Scholars", "About"].map((l) =>
+                l === "About" ? (
+                  <Link key={l} to="/about" className="text-xs uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground transition-colors">
+                    {l}
+                  </Link>
+                ) : (
+                  <a key={l} href="#" className="text-xs uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground transition-colors">
+                    {l}
+                  </a>
+                )
+              )}
             </div>
 
             {/* Controls */}
@@ -502,11 +514,17 @@ export default function App() {
                   style={{ fontFamily: "'DM Mono', monospace" }}
                   className="px-4 py-4 flex flex-col gap-1"
                 >
-                  {["Collections", "Traditions", "Scholars", "About"].map((l) => (
-                    <a key={l} href="#" className="py-2 text-xs uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground transition-colors">
-                      {l}
-                    </a>
-                  ))}
+                  {["Collections", "Traditions", "Scholars", "About"].map((l) =>
+                    l === "About" ? (
+                      <Link key={l} to="/about" className="py-2 text-xs uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground transition-colors">
+                        {l}
+                      </Link>
+                    ) : (
+                      <a key={l} href="#" className="py-2 text-xs uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground transition-colors">
+                        {l}
+                      </a>
+                    )
+                  )}
                   <div className="pt-3 border-t border-border mt-2">
                     <div className="text-[9px] uppercase tracking-[0.2em] text-muted-foreground mb-2">Language</div>
                     <div className="grid grid-cols-4 gap-1">
@@ -732,7 +750,7 @@ export default function App() {
         </div>
 
         {/* ─── COLLECTIONS ────────────────────────────────────────────────── */}
-        <section className="py-24">
+        <section id="collections" className="py-24">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             {/* Section header */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
@@ -1117,5 +1135,17 @@ export default function App() {
         </footer>
       </div>
     </div>
+  )
+}
+
+export default function App() {
+  return (
+    <>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/about" element={<About />} />
+      </Routes>
+      <ChatWidget />
+    </>
   )
 }
