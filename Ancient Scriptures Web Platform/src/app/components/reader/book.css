@@ -1,0 +1,362 @@
+/* ── 3D BOOK + READER ────────────────────────────────────────────────────────
+   Everything here is CSS 3D: perspective, preserve-3d and backface-visibility.
+   No WebGL is used for the book itself — it stays crisp and cheap on mobile.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.book-stage {
+  perspective: 2600px;
+  perspective-origin: 50% 45%;
+}
+
+/* Mouse-tilt is written into these vars by the reader component. */
+.book-tilt {
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 240ms ease-out;
+}
+
+/* ── CLOSED HARDCOVER ─────────────────────────────────────────────────────── */
+
+.hardcover {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+/* The front cover swings on its own hinge — the book itself stays put. */
+.hardcover.is-open .cover-front {
+  transform: rotateY(-154deg);
+}
+
+/* The block of pages you see at the fore-edge before the book opens. */
+.book-block {
+  position: absolute;
+  inset: 0 0 0 6px;
+  border-radius: 2px 6px 6px 2px;
+  background:
+    repeating-linear-gradient(
+      to right,
+      #f6efdd 0px,
+      #f6efdd 2px,
+      #e7dcc3 2px,
+      #e7dcc3 3px
+    );
+  box-shadow:
+    inset -14px 0 26px -14px rgba(60, 34, 12, 0.55),
+    0 34px 60px -24px rgba(20, 10, 4, 0.65);
+  transform: translateZ(-14px);
+}
+
+.cover-front {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 1400ms cubic-bezier(0.62, 0.02, 0.2, 1);
+  backface-visibility: hidden;
+  border-radius: 3px 10px 10px 3px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 236, 196, 0.16),
+    inset 0 0 60px rgba(0, 0, 0, 0.45),
+    14px 0 34px -18px rgba(0, 0, 0, 0.7);
+}
+
+/* Gold foil double-rule inset from the edge of the cover. */
+.cover-front::before {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border: 1px solid rgba(226, 189, 106, 0.55);
+  pointer-events: none;
+}
+.cover-front::after {
+  content: "";
+  position: absolute;
+  inset: 20px;
+  border: 1px solid rgba(226, 189, 106, 0.25);
+  pointer-events: none;
+}
+
+/* Light raking across the cover as it turns. */
+.cover-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0) 38%,
+    rgba(0, 0, 0, 0.22) 100%
+  );
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.cover-inner {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg) translateZ(1px);
+  backface-visibility: hidden;
+  background: linear-gradient(90deg, #efe4cc 0%, #e6d9bd 55%, #cdbb99 100%);
+}
+
+/* ── THE OPEN SPREAD ──────────────────────────────────────────────────────── */
+
+.spread {
+  position: relative;
+  display: flex;
+  transform-style: preserve-3d;
+  perspective: 2200px;
+  border-radius: 4px;
+  box-shadow:
+    0 2px 0 rgba(255, 255, 255, 0.35) inset,
+    0 40px 80px -30px rgba(15, 8, 3, 0.75);
+}
+
+.page {
+  position: relative;
+  flex: 1 1 50%;
+  min-width: 0;
+  overflow: hidden;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse 120% 90% at 50% 0%, rgba(255, 255, 255, 0.5), transparent 60%),
+    radial-gradient(ellipse 100% 60% at 0% 100%, rgba(120, 88, 46, 0.07), transparent 70%);
+}
+
+/* Spine shadow — inner edge of each page darkens toward the gutter. */
+.page--verso {
+  border-radius: 4px 0 0 4px;
+  box-shadow: inset -26px 0 34px -26px rgba(58, 34, 14, 0.55);
+}
+.page--recto {
+  border-radius: 0 4px 4px 0;
+  box-shadow: inset 26px 0 34px -26px rgba(58, 34, 14, 0.55);
+}
+
+.page-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.5rem, 3.4vw, 3.25rem);
+}
+
+/* Running head + folio. */
+.page-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--rule);
+  font-family: "DM Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--faint);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.page-foot {
+  margin-top: auto;
+  padding-top: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: "DM Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.folio {
+  font-family: "Playfair Display", serif;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+}
+
+/* ── FLIPPING LEAF ────────────────────────────────────────────────────────── */
+
+.leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  transform-style: preserve-3d;
+  z-index: 5;
+  pointer-events: none;
+  transition: transform 950ms cubic-bezier(0.55, 0.06, 0.3, 0.98);
+}
+
+.leaf--next {
+  right: 0;
+  transform-origin: left center;
+  animation: leaf-turn-next 950ms cubic-bezier(0.55, 0.06, 0.3, 0.98) forwards;
+}
+.leaf--prev {
+  left: 0;
+  transform-origin: right center;
+  animation: leaf-turn-prev 950ms cubic-bezier(0.55, 0.06, 0.3, 0.98) forwards;
+}
+
+@keyframes leaf-turn-next {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(-180deg); }
+}
+@keyframes leaf-turn-prev {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(180deg); }
+}
+
+.leaf__face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  overflow: hidden;
+  background-color: var(--paper);
+  box-shadow: 0 18px 40px -22px rgba(20, 10, 4, 0.8);
+}
+.leaf__face--back {
+  transform: rotateY(180deg);
+}
+.leaf--next .leaf__face--front {
+  border-radius: 0 4px 4px 0;
+}
+.leaf--next .leaf__face--back {
+  border-radius: 4px 0 0 4px;
+}
+.leaf--prev .leaf__face--front {
+  border-radius: 4px 0 0 4px;
+}
+.leaf--prev .leaf__face--back {
+  border-radius: 0 4px 4px 0;
+}
+
+/* The paper darkens as it lifts away from the light. */
+.leaf__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to var(--shade-dir, left), rgba(30, 16, 6, 0.34), transparent 42%);
+  animation: leaf-shade 950ms ease forwards;
+  pointer-events: none;
+}
+@keyframes leaf-shade {
+  0% { opacity: 0; }
+  45% { opacity: 1; }
+  100% { opacity: 0.15; }
+}
+
+/* ── READER THEMES ────────────────────────────────────────────────────────── */
+
+.reader {
+  min-height: 100dvh;
+  background: var(--stage);
+}
+
+.reader[data-theme="paper"] {
+  --stage: #22150b;
+  --paper: #faf3e0;
+  --ink: #1a0f08;
+  --ink-soft: #4a3520;
+  --faint: #9c856a;
+  --rule: rgba(139, 90, 43, 0.28);
+  --accent-ink: #8b3a2a;
+}
+
+.reader[data-theme="sepia"] {
+  --stage: #2b1d0f;
+  --paper: #efe0c2;
+  --ink: #2c1c0c;
+  --ink-soft: #5b432a;
+  --faint: #8f744f;
+  --rule: rgba(120, 82, 38, 0.34);
+  --accent-ink: #7a4a1c;
+}
+
+.reader[data-theme="night"] {
+  --stage: #0a0806;
+  --paper: #17120d;
+  --ink: #e8d9b6;
+  --ink-soft: #b9a582;
+  --faint: #7d6c50;
+  --rule: rgba(196, 154, 42, 0.22);
+  --accent-ink: #d8b45a;
+}
+
+/* ── TYPOGRAPHY ON THE PAGE ───────────────────────────────────────────────── */
+
+.p-original {
+  font-family: "Noto Serif Devanagari", "EB Garamond", serif;
+  font-size: calc(var(--fs, 1) * 1.6rem);
+  line-height: 2.05;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+
+.p-original[data-script="hebrew"] {
+  font-family: "Noto Serif Hebrew", "EB Garamond", serif;
+}
+.p-original[data-script="arabic"] {
+  font-family: "Noto Serif Arabic", "EB Garamond", serif;
+  font-size: calc(var(--fs, 1) * 1.85rem);
+  line-height: 2.2;
+}
+.p-original[data-script="greek"] {
+  font-family: "EB Garamond", serif;
+}
+.p-original[data-script="chinese"] {
+  font-family: "Noto Serif SC", "EB Garamond", serif;
+  font-size: calc(var(--fs, 1) * 1.5rem);
+  line-height: 2.2;
+  letter-spacing: 0.06em;
+}
+
+.p-translit {
+  font-family: "EB Garamond", serif;
+  font-style: italic;
+  font-size: calc(var(--fs, 1) * 1.02rem);
+  line-height: 1.85;
+  color: var(--ink-soft);
+}
+
+.p-translation {
+  font-family: "EB Garamond", serif;
+  font-size: calc(var(--fs, 1) * 1.2rem);
+  line-height: 1.95;
+  color: var(--ink);
+}
+
+.p-note {
+  font-family: "EB Garamond", serif;
+  font-size: calc(var(--fs, 1) * 0.95rem);
+  line-height: 1.8;
+  color: var(--ink-soft);
+}
+
+.dropcap::first-letter {
+  font-family: "Playfair Display", serif;
+  font-size: 3.4em;
+  line-height: 0.82;
+  float: left;
+  padding: 0.08em 0.12em 0 0;
+  color: var(--accent-ink, #8b3a2a);
+}
+
+/* ── MOBILE: single page, no leaf flip ────────────────────────────────────── */
+
+.page-stack .page {
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hardcover,
+  .leaf,
+  .leaf__shade,
+  .book-tilt {
+    transition-duration: 1ms !important;
+  }
+}

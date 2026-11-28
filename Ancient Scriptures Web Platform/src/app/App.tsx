@@ -1,13 +1,19 @@
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, lazy, Suspense } from "react"
 import {
   Search, Moon, Sun, Globe, BookOpen, Bookmark, X,
   Menu, ChevronDown, Sparkles, Quote, Heart, ArrowRight, Filter
 } from "lucide-react"
 import { motion, AnimatePresence } from "motion/react"
-import { Routes, Route, Link } from "react-router-dom"
+import { Routes, Route, Link, useNavigate } from "react-router-dom"
 import About from "./components/about/About"
 import { CinematicBackground } from "./components/shared/CinematicBackground"
 import { ChatWidget } from "./components/shared/ChatWidget"
+import { Mandala, GeoBorder, CornerOrnament } from "./components/shared/Ornaments"
+import { WebGLHero } from "./components/shared/WebGLHero"
+import { COLLECTIONS } from "./data/scriptures"
+
+// The reader is a heavy, self-contained feature — load it only when opened.
+const Reader = lazy(() => import("./components/reader/Reader"))
 
 // ── DATA ─────────────────────────────────────────────────────────────────────
 
@@ -29,135 +35,6 @@ const TRADITION_FILTERS = [
   { id: "christian", label: "Christian" },
   { id: "islamic", label: "Islamic" },
   { id: "taoist", label: "Taoist" },
-]
-
-const COLLECTIONS = [
-  {
-    id: "vedas",
-    tradition: "hindu",
-    name: "Vedas",
-    subtitle: "Ṛigveda · Sāmaveda · Yajurveda · Atharvaveda",
-    desc: "The oldest sacred texts of Hinduism — cosmic hymns preserved through millennia of oral tradition, revealing the rhythms of universal order.",
-    era: "c. 1500 BCE",
-    language: "Sanskrit",
-    verses: "20,379",
-    img: "photo-1544947950-fa07a98d237f",
-    gradientFrom: "#8B3A2A",
-    gradientTo: "#4A1A0A",
-    badge: "Hindu",
-  },
-  {
-    id: "upanishads",
-    tradition: "hindu",
-    name: "Upanishads",
-    subtitle: "108 Philosophical Dialogues",
-    desc: "Late Vedic texts forming the philosophical bedrock of Hinduism, probing the nature of Brahman, Ātman, and the ground of all existence.",
-    era: "c. 800–200 BCE",
-    language: "Sanskrit",
-    verses: "2,000+",
-    img: "photo-1507003211169-0a1dd7228f2d",
-    gradientFrom: "#5C4A1E",
-    gradientTo: "#2E2508",
-    badge: "Hindu",
-  },
-  {
-    id: "gita",
-    tradition: "hindu",
-    name: "Bhagavad Gītā",
-    subtitle: "Song of the Lord · 700 Verses",
-    desc: "A luminous dialogue between Arjuna and Krishna on the battlefield of Kurukshetra — addressing duty, devotion, and the path to liberation.",
-    era: "c. 400 BCE – 200 CE",
-    language: "Sanskrit",
-    verses: "700",
-    img: "photo-1582719508461-905c673771fd",
-    gradientFrom: "#6B3A1F",
-    gradientTo: "#38200C",
-    badge: "Hindu",
-  },
-  {
-    id: "ramayana",
-    tradition: "hindu",
-    name: "Rāmāyaṇa",
-    subtitle: "The Journey of Rāma",
-    desc: "Vālmīki's supreme epic tracing the exile and return of Prince Rāma — an enduring allegory of virtue, devotion, and the triumph of dharma.",
-    era: "c. 700–400 BCE",
-    language: "Sanskrit",
-    verses: "24,000",
-    img: "photo-1527576539890-dfa815648363",
-    gradientFrom: "#8B5E2A",
-    gradientTo: "#4A3010",
-    badge: "Hindu",
-  },
-  {
-    id: "mahabharata",
-    tradition: "hindu",
-    name: "Mahābhārata",
-    subtitle: "The Great Epic of Bhārata",
-    desc: "One of the longest poems ever written — 200,000 verses encompassing the Gītā, exploring dharma, karma, and the full breadth of human nature.",
-    era: "c. 400 BCE – 400 CE",
-    language: "Sanskrit",
-    verses: "200,000+",
-    img: "photo-1519681393784-d120267933ba",
-    gradientFrom: "#5C2A1E",
-    gradientTo: "#2C100A",
-    badge: "Hindu",
-  },
-  {
-    id: "bible",
-    tradition: "christian",
-    name: "Bible",
-    subtitle: "Old & New Testament",
-    desc: "The sacred scripture of Christianity — from Genesis to Revelation, spanning history, poetry, prophecy, law, and the gospel of Jesus of Nazareth.",
-    era: "c. 1200 BCE – 100 CE",
-    language: "Hebrew · Greek",
-    verses: "31,102",
-    img: "photo-1504052434569-70ad5836ab65",
-    gradientFrom: "#1E3A5C",
-    gradientTo: "#0A1E38",
-    badge: "Christian",
-  },
-  {
-    id: "quran",
-    tradition: "islamic",
-    name: "Qurʾān",
-    subtitle: "114 Sūrahs · The Divine Recitation",
-    desc: "The holy scripture of Islam — revealed to the Prophet Muḥammad, comprising 6,236 āyāt covering law, ethics, cosmology, and the divine nature.",
-    era: "610–632 CE",
-    language: "Arabic",
-    verses: "6,236",
-    img: "photo-1542816417-0983c9c9ad53",
-    gradientFrom: "#1E4A2A",
-    gradientTo: "#0A2814",
-    badge: "Islamic",
-  },
-  {
-    id: "tripitaka",
-    tradition: "buddhist",
-    name: "Tipiṭaka",
-    subtitle: "The Three Baskets",
-    desc: "The canonical scripture of Theravāda Buddhism — Vinaya, Sutta, and Abhidhamma — recording the discourses and discipline of the Awakened One.",
-    era: "c. 500–29 BCE",
-    language: "Pali",
-    verses: "40,000+",
-    img: "photo-1528360983277-13d401cdc186",
-    gradientFrom: "#2A3A1E",
-    gradientTo: "#141E0A",
-    badge: "Buddhist",
-  },
-  {
-    id: "tao",
-    tradition: "taoist",
-    name: "Tao Te Ching",
-    subtitle: "The Way and Its Virtue",
-    desc: "Lǎozǐ's 81-chapter classic on the nature of Tao — the ineffable force beneath all existence, counseling simplicity, humility, and non-action.",
-    era: "c. 600–400 BCE",
-    language: "Classical Chinese",
-    verses: "81",
-    img: "photo-1547981609-4b6bfe67ca0b",
-    gradientFrom: "#2A2A3A",
-    gradientTo: "#10101E",
-    badge: "Taoist",
-  },
 ]
 
 const SCRIPTURE_CARDS = [
@@ -286,72 +163,10 @@ const TRADITION_BADGE: Record<string, string> = {
   Taoist: "bg-violet-100 text-violet-900 dark:bg-violet-900/25 dark:text-violet-400",
 }
 
-// ── SACRED GEOMETRY ───────────────────────────────────────────────────────────
-
-function Mandala({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 400 400" className={className} aria-hidden="true" fill="none">
-      {[175, 155, 132, 110, 85, 55].map((r) => (
-        <circle key={r} cx="200" cy="200" r={r} stroke="currentColor" strokeWidth="0.4" strokeDasharray="2 5" />
-      ))}
-      {Array.from({ length: 16 }).map((_, i) => (
-        <ellipse
-          key={`outer-${i}`} cx="200" cy="48" rx="12" ry="36"
-          stroke="currentColor" strokeWidth="0.45" opacity="0.65"
-          transform={`rotate(${i * 22.5} 200 200)`}
-        />
-      ))}
-      {Array.from({ length: 8 }).map((_, i) => (
-        <ellipse
-          key={`inner-${i}`} cx="200" cy="118" rx="9" ry="26"
-          stroke="currentColor" strokeWidth="0.5" opacity="0.55"
-          transform={`rotate(${i * 45} 200 200)`}
-        />
-      ))}
-      <polygon
-        points="200,135 218,168 254,168 226,190 236,225 200,205 164,225 174,190 146,168 182,168"
-        stroke="currentColor" strokeWidth="0.55" opacity="0.45"
-      />
-      <line x1="200" y1="25" x2="200" y2="375" stroke="currentColor" strokeWidth="0.25" opacity="0.3" />
-      <line x1="25" y1="200" x2="375" y2="200" stroke="currentColor" strokeWidth="0.25" opacity="0.3" />
-      <line x1="75" y1="75" x2="325" y2="325" stroke="currentColor" strokeWidth="0.2" opacity="0.2" />
-      <line x1="325" y1="75" x2="75" y2="325" stroke="currentColor" strokeWidth="0.2" opacity="0.2" />
-      <circle cx="200" cy="200" r="5" fill="currentColor" opacity="0.4" />
-      <circle cx="200" cy="200" r="12" stroke="currentColor" strokeWidth="0.5" opacity="0.35" />
-    </svg>
-  )
-}
-
-function GeoBorder({ className = "", id = "gb0" }: { className?: string; id?: string }) {
-  return (
-    <svg viewBox="0 0 800 32" className={className} aria-hidden="true" preserveAspectRatio="none">
-      <defs>
-        <pattern id={id} x="0" y="0" width="32" height="32" patternUnits="userSpaceOnUse">
-          <rect x="8" y="8" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="0.6" transform="rotate(45 16 16)" />
-          <circle cx="16" cy="16" r="2.5" fill="none" stroke="currentColor" strokeWidth="0.5" />
-          <line x1="0" y1="16" x2="6" y2="16" stroke="currentColor" strokeWidth="0.35" />
-          <line x1="26" y1="16" x2="32" y2="16" stroke="currentColor" strokeWidth="0.35" />
-        </pattern>
-      </defs>
-      <rect width="800" height="32" fill={`url(#${id})`} />
-    </svg>
-  )
-}
-
-function CornerOrnament({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 60 60" className={className} aria-hidden="true" fill="none">
-      <path d="M0 60 L0 0 L60 0" stroke="currentColor" strokeWidth="1" />
-      <path d="M0 60 L0 10 L50 10" stroke="currentColor" strokeWidth="0.4" opacity="0.5" />
-      <circle cx="6" cy="6" r="2" fill="currentColor" opacity="0.4" />
-      <circle cx="14" cy="14" r="1.5" fill="none" stroke="currentColor" strokeWidth="0.4" opacity="0.4" />
-    </svg>
-  )
-}
-
 // ── MAIN APP ──────────────────────────────────────────────────────────────────
 
 function Home() {
+  const navigate = useNavigate()
   const [dark, setDark] = useState(false)
   const [search, setSearch] = useState("")
   const [showSuggestions, setShowSuggestions] = useState(false)
@@ -433,7 +248,7 @@ function Home() {
                     {l}
                   </Link>
                 ) : (
-                  <a key={l} href="#" className="text-xs uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground transition-colors">
+                  <a key={l} href={l === "Collections" || l === "Traditions" ? "#collections" : "#"} className="text-xs uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground transition-colors">
                     {l}
                   </a>
                 )
@@ -520,7 +335,12 @@ function Home() {
                         {l}
                       </Link>
                     ) : (
-                      <a key={l} href="#" className="py-2 text-xs uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground transition-colors">
+                      <a
+                        key={l}
+                        href={l === "Collections" || l === "Traditions" ? "#collections" : "#"}
+                        onClick={() => setMobileMenu(false)}
+                        className="py-2 text-xs uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground transition-colors"
+                      >
                         {l}
                       </a>
                     )
@@ -547,6 +367,8 @@ function Home() {
 
         {/* ─── HERO ───────────────────────────────────────────────────────── */}
         <section className="relative min-h-screen flex items-center pt-16 overflow-hidden">
+          {/* WebGL layer: drifting dust + turning sacred geometry */}
+          <WebGLHero />
           {/* Background mandala */}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
             <Mandala className="w-[900px] h-[900px] text-primary opacity-[0.035]" />
@@ -804,7 +626,16 @@ function Home() {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.97 }}
                     transition={{ duration: 0.3 }}
-                    className="group bg-card border border-border overflow-hidden cursor-pointer hover:border-accent/40 hover:shadow-md transition-all duration-400"
+                    role="link"
+                    tabIndex={0}
+                    onClick={() => navigate(`/read/${c.id}`)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault()
+                        navigate(`/read/${c.id}`)
+                      }
+                    }}
+                    className="group bg-card border border-border overflow-hidden cursor-pointer hover:border-accent/40 hover:shadow-md hover:-translate-y-1 transition-all duration-400"
                   >
                     {/* Image */}
                     <div className="relative h-48 overflow-hidden" style={{ backgroundColor: c.gradientFrom }}>
@@ -856,13 +687,15 @@ function Home() {
                         <span>{c.language}</span>
                       </div>
                       <div className="flex items-center justify-between pt-4 border-t border-border">
-                        <button
+                        <Link
+                          to={`/read/${c.id}`}
+                          onClick={(e) => e.stopPropagation()}
                           style={{ fontFamily: "'DM Mono', monospace" }}
                           className="flex items-center gap-1.5 text-[11px] text-primary hover:gap-2.5 transition-all uppercase tracking-wider"
                         >
                           Explore
                           <ArrowRight className="w-3 h-3" />
-                        </button>
+                        </Link>
                         <BookOpen className="w-4 h-4 text-muted-foreground" />
                       </div>
                     </div>
@@ -1043,18 +876,20 @@ function Home() {
               Create a free account to bookmark verses, compare passages across traditions, and follow guided reading paths curated by scholars.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-              <button
+              <Link
+                to="/read/gita"
                 style={{ fontFamily: "'DM Mono', monospace" }}
                 className="px-8 py-3 bg-primary-foreground text-primary text-xs uppercase tracking-[0.15em] hover:opacity-90 transition-opacity"
               >
                 Start Reading — Free
-              </button>
-              <button
+              </Link>
+              <a
+                href="#collections"
                 style={{ fontFamily: "'DM Mono', monospace" }}
                 className="px-8 py-3 border border-primary-foreground/40 text-primary-foreground text-xs uppercase tracking-[0.15em] hover:bg-primary-foreground/10 transition-colors"
               >
                 Browse Collections
-              </button>
+              </a>
             </div>
           </div>
         </section>
@@ -1143,6 +978,20 @@ export default function App() {
     <>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route
+          path="/read/:id"
+          element={
+            <Suspense
+              fallback={
+                <div className="min-h-[100dvh] grid place-items-center">
+                  <div className="w-6 h-6 border border-primary/30 border-t-primary rounded-full animate-spin" />
+                </div>
+              }
+            >
+              <Reader />
+            </Suspense>
+          }
+        />
         <Route path="/about" element={<About />} />
       </Routes>
       <ChatWidget />
